@@ -101,10 +101,87 @@
   .l1{animation:l1 7s cubic-bezier(.22,1,.36,1) infinite}
   .l2{animation:l2 7s cubic-bezier(.22,1,.36,1) infinite}
 
-  /* Screenshot */
-  .shot{position:relative;margin:44px auto 0;max-width:1040px}
-  .shot::before{content:"";position:absolute;inset:8% 6% -6% 6%;background:#3A78FF;opacity:.22;filter:blur(84px);border-radius:50%;pointer-events:none}
-  .shot img{position:relative;display:block;width:100%;height:auto;border-radius:18px;border:1px solid #2a2d36;box-shadow:0 36px 90px rgba(0,0,0,.72)}
+  /* Interactive App Showcase */
+  .app-shell{position:relative;margin:48px auto 0;max-width:1040px;text-align:left}
+  .app-shell::before{content:"";position:absolute;inset:8% 6% -6% 6%;background:radial-gradient(closest-side,rgba(58,120,255,.32),transparent);filter:blur(64px);pointer-events:none}
+  .app-win{position:relative;display:grid;grid-template-columns:212px 1fr;min-height:540px;border-radius:20px;overflow:hidden;background:#0e0f13;border:1px solid rgba(255,255,255,.11);box-shadow:0 40px 100px rgba(0,0,0,.78),0 0 0 1px rgba(58,120,255,.08)}
+  .app-side{background:#090a0d;border-right:1px solid rgba(255,255,255,.06);padding:22px 14px 18px;display:flex;flex-direction:column;gap:6px}
+  .app-logo{display:flex;align-items:center;padding:4px 12px 18px}
+  .app-nav{display:flex;flex-direction:column;gap:4px}
+  .app-tab{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border-radius:14px;border:0;background:transparent;color:#9ea4b4;font:500 14px/1 Inter,system-ui,sans-serif;text-align:left;cursor:pointer;transition:background .2s ease,color .2s ease}
+  .app-tab:hover{color:#e6e9f2;background:rgba(255,255,255,.04)}
+  .app-tab[aria-selected="true"]{background:#1e222c;color:#fff;font-weight:600}
+  .app-tab:focus-visible{outline:2px solid #A8E0FF;outline-offset:1px}
+  .app-side-foot{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 14px 4px;color:#8c92a3;font-size:13.5px;border-top:1px solid rgba(255,255,255,.05)}
+
+  .app-main{display:flex;flex-direction:column;padding:26px 30px 22px;background:radial-gradient(ellipse at 85% 0%,rgba(58,120,255,.09),transparent 52%),#111318;min-width:0}
+  .app-panel{display:none;flex-direction:column;gap:16px;animation:panelIn .36s cubic-bezier(.22,1,.36,1)}
+  .app-panel.active{display:flex}
+  .app-hdr{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .app-title{margin:0;font-size:28px;font-weight:700;letter-spacing:-.03em;color:#fff}
+  .app-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .app-chip-btn{padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.08);background:#1b1e26;color:#d2d6e2;font:500 12.5px/1 Inter,system-ui,sans-serif;white-space:nowrap}
+  .app-chip-btn.dim{color:#8e94a5}
+
+  .app-stab-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .app-stab-lbl{font-size:13px;color:#9da3b2;font-weight:500}
+  .app-seg{display:inline-flex;background:#191c24;border:1px solid rgba(255,255,255,.07);border-radius:99px;padding:3px;gap:2px}
+  .app-seg button{padding:7px 14px;border-radius:99px;border:0;background:transparent;color:#9da3b2;font:600 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:background .2s ease,color .2s ease;white-space:nowrap}
+  .app-seg button.on{background:#3A78FF;color:#fff;box-shadow:0 3px 12px rgba(58,120,255,.35)}
+
+  .app-route{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 18px;border-radius:16px;background:#161920;border:1px solid rgba(255,255,255,.06)}
+  .app-route-lbl{font-size:13px;font-weight:600;color:#e6e9f2;white-space:nowrap}
+  .app-route-sel{padding:8px 14px;border-radius:99px;background:#20242e;border:1px solid rgba(255,255,255,.09);color:#f2f3f5;font:500 12.5px/1 Inter,system-ui,sans-serif;white-space:nowrap}
+  .app-route-note{flex:1;min-width:190px;font-size:12.5px;line-height:1.45;color:#989faf}
+
+  .app-card{border-radius:18px;background:#161920;border:1px solid rgba(255,255,255,.06);overflow:hidden}
+  .app-spk{display:grid;grid-template-columns:42px minmax(120px,1fr) auto 92px 46px 46px;align-items:center;gap:14px;padding:16px 18px}
+  .app-spk + .app-spk{border-top:1px solid rgba(255,255,255,.06)}
+  .app-spk-ico{width:42px;height:42px;border-radius:12px;background:#1e222c;color:#5aa2ff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .app-spk-ico.off{color:#6f7586}
+  .app-spk-name{font-size:14.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .app-spk-sub{font-size:12px;color:#8c92a3;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .app-ch{display:inline-flex;background:#1f232d;border-radius:99px;padding:3px}
+  .app-ch button{padding:5px 10px;border-radius:99px;border:0;background:transparent;color:#9399aa;font:600 11.5px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:background .18s ease,color .18s ease}
+  .app-ch button.on{background:#3A78FF;color:#fff}
+  .app-slider{height:4px;border-radius:99px;background:#262b38;position:relative}
+  .app-slider i{display:block;height:100%;border-radius:99px;background:#3A78FF;position:relative}
+  .app-slider i::after{content:"";position:absolute;right:-6px;top:-5px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+  .app-ms{font-size:12.5px;color:#9da3b2;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .app-tgl{width:44px;height:24px;border-radius:99px;border:0;background:#282c38;position:relative;cursor:pointer;padding:0;transition:background .2s ease;flex-shrink:0}
+  .app-tgl::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+  .app-tgl.on{background:#3A78FF}
+  .app-tgl.on::after{transform:translateX(20px)}
+
+  /* Cinema, Spatial & Health sub-views inside app window */
+  .app-cal-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .app-cal-card{padding:18px;border-radius:16px;background:#161920;border:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;gap:10px}
+  .app-cal-top{display:flex;justify-content:space-between;align-items:center}
+  .app-badge{padding:4px 10px;border-radius:99px;background:rgba(58,120,255,.16);color:#8fc0ff;font-size:11.5px;font-weight:600}
+  .app-bars{display:flex;align-items:flex-end;gap:4px;height:34px;padding-top:4px}
+  .app-bars i{flex:1;border-radius:3px;background:linear-gradient(180deg,#A8E0FF,#3A78FF);animation:eqBounce 1.4s ease-in-out infinite}
+  .app-spatial-stage{padding:22px;border-radius:16px;background:#161920;border:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .app-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .app-kpi{padding:14px 16px;border-radius:14px;background:#161920;border:1px solid rgba(255,255,255,.06)}
+  .app-kpi small{display:block;font-size:11.5px;color:#8c92a3}
+  .app-kpi strong{display:block;margin-top:4px;font-size:20px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+  .app-chart{padding:16px 18px 10px;border-radius:16px;background:#161920;border:1px solid rgba(255,255,255,.06)}
+
+  /* Floating playback bar */
+  .app-bar{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:14px 18px;border-radius:18px;background:#16181f;border:1px solid rgba(255,255,255,.09);box-shadow:0 16px 40px rgba(0,0,0,.45)}
+  .app-bar-left{display:flex;align-items:center;gap:12px}
+  .app-wave{display:flex;align-items:center;gap:3px;height:20px;width:26px;justify-content:center}
+  .app-wave i{width:3px;border-radius:99px;background:#5aa2ff;animation:waveBar 1.15s ease-in-out infinite}
+  .app-bar-title{font-size:13.5px;font-weight:600;color:#fff}
+  .app-bar-sub{font-size:12px;color:#989faf;margin-top:2px}
+  .app-bar-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .app-stop{padding:9px 18px;border-radius:99px;border:1px solid rgba(255,255,255,.1);background:#2b303c;color:#fff;font:600 13px/1 Inter,system-ui,sans-serif;white-space:nowrap}
+  .app-vol{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#c9ccd6;white-space:nowrap}
+  .app-vol .app-slider{width:100px}
+
+  @keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes waveBar{0%,100%{height:5px;opacity:.55}50%{height:18px;opacity:1}}
+  @keyframes eqBounce{0%,100%{transform:scaleY(.35);transform-origin:bottom}50%{transform:scaleY(1);transform-origin:bottom}}
 
   /* Bento */
   .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:44px}
@@ -201,6 +278,16 @@
     .two{grid-template-columns:1fr;gap:40px}
     .cinema-visual{order:2}
     .steps{grid-template-columns:1fr;gap:18px}
+    .app-win{grid-template-columns:1fr;min-height:0}
+    .app-side{flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid rgba(255,255,255,.06);padding:12px 14px;overflow-x:auto}
+    .app-logo{padding:0 12px 0 4px}
+    .app-nav{flex-direction:row;gap:6px}
+    .app-tab{padding:8px 12px;white-space:nowrap;width:auto}
+    .app-side-foot{display:none}
+    .app-spk{grid-template-columns:40px 1fr auto;gap:10px}
+    .app-spk .app-slider,.app-spk .app-ms{display:none}
+    .app-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .app-cal-grid{grid-template-columns:1fr}
   }
   @media(max-width:720px){
     .wrap{padding:0 20px}
@@ -393,13 +480,218 @@
       </div>
     </section>
 
-    <!-- App Window -->
+    <!-- Interactive App Window -->
     <section class="sec" style="text-align:center">
       <div class="eb">The app</div>
       <h2 class="h2 g">One calm window.</h2>
-      <p class="lead" style="margin-left:auto;margin-right:auto">Built with Tauri 2, Svelte 5, and a native Rust WASAPI engine. Pick your speakers, press start, and inspect live Health telemetry whenever you are curious.</p>
-      <div class="shot">
-        <img src="./assets/app-normal-sync.png" alt="AirLock Audio Normal Sync interface showing speaker selection, stability presets, playback routing, and Start Normal Sync button" width="1180" height="760" loading="lazy">
+      <p class="lead" style="margin-left:auto;margin-right:auto">Built with Tauri 2, Svelte 5, and a native Rust WASAPI engine. Click any tab below to explore the live interface.</p>
+      <div class="app-shell reveal" id="appShowcase">
+        <div class="app-win">
+          <aside class="app-side">
+            <div class="app-logo">
+              <svg width="106" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -139.4 860.1 169.6" fill="none" aria-label="AirLock">
+                <g transform="translate(0 -54.6) scale(1.7) translate(-24 -100)">
+                  <defs>
+                    <linearGradient id="gAppLogo" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="170" y2="0">
+                      <stop offset="0" stop-color="#A8E0FF"></stop>
+                      <stop offset="1" stop-color="#3A78FF"></stop>
+                    </linearGradient>
+                  </defs>
+                  <path d="M30 100 C40 60 55 60 70 100 C85 130 100 75 115 95 C130 110 148 96 170 100" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="9" stroke-linecap="round" fill="none"></path>
+                  <path d="M30 100 C40 140 55 140 70 100 C85 70 100 125 115 105 C130 90 148 104 170 100" stroke="url(#gAppLogo)" stroke-width="9" stroke-linecap="round" fill="none"></path>
+                  <circle cx="170" cy="100" r="9.5" fill="#FFFFFF"></circle>
+                </g>
+                <g transform="translate(309.2 0)" fill="#FFFFFF">
+                  <path d="M3.662 0L41.748-109.13H66.577L105.542 0H84.082L74.854-27.026H33.984L25.049 0ZM69.434-42.773 64.673-56.689Q61.816-65.479 58.74-76.611Q56.543-84.521 53.979-93.97Q51.563-84.375 49.438-76.392Q46.436-65.186 43.799-56.689L39.185-42.773ZM116.238 0V-81.885H135.281V0ZM125.76-93.457Q121.219-93.457 117.959-96.533Q114.7-99.609 114.7-103.857Q114.7-108.252 117.959-111.292Q121.219-114.331 125.76-114.331Q130.374-114.331 133.633-111.292Q136.893-108.252 136.893-103.931Q136.893-99.609 133.633-96.533Q130.374-93.457 125.76-93.457ZM152.496 0V-81.885H170.953V-68.188H171.832Q174.029-75.293 179.522-79.138Q185.016-82.983 192.047-82.983Q195.636-82.837 199.005-82.471V-64.966Q195.196-65.625 189.996-65.918Q184.723-65.918 180.511-63.647Q176.3-61.377 173.919-57.385Q171.539-53.394 171.539-48.193V0ZM209.921 0V-109.13H229.477V-16.479H277.67V0ZM326.379 1.685Q314.44 1.685 305.651-3.625Q296.862-8.936 292.065-18.42Q287.268-27.905 287.268-40.503Q287.268-53.247 292.065-62.805Q296.862-72.363 305.651-77.637Q314.44-82.91 326.379-82.91Q338.391-82.91 347.18-77.637Q355.969-72.363 360.766-62.805Q365.563-53.247 365.563-40.503Q365.563-27.905 360.766-18.42Q355.969-8.936 347.18-3.625Q338.391 1.685 326.379 1.685ZM326.379-13.77Q333.044-13.77 337.475-17.358Q341.906-20.947 344.067-27.026Q346.228-33.105 346.228-40.576Q346.228-48.12 344.067-54.199Q341.906-60.278 337.475-63.867Q333.044-67.456 326.379-67.456Q319.714-67.456 315.356-63.867Q310.998-60.278 308.837-54.236Q306.677-48.193 306.677-40.576Q306.677-33.105 308.837-27.026Q310.998-20.947 315.356-17.358Q319.714-13.77 326.379-13.77ZM414.712 1.685Q402.773 1.685 393.984-3.625Q385.195-8.936 380.398-18.42Q375.601-27.905 375.601-40.503Q375.601-53.247 380.398-62.805Q385.195-72.363 393.984-77.637Q402.773-82.91 414.712-82.91Q421.523-82.91 427.383-81.152Q433.242-79.395 437.856-76.062Q442.471-72.729 445.583-67.969Q448.696-63.208 450.015-57.202L432.217-53.467Q429.91-59.216 426.211-63.647Q421.157-66.467 414.858-67.456Q408.193-67.456 403.799-63.904Q399.404-60.352 397.207-54.309Q395.01-48.267 395.01-40.576Q395.01-33.032 397.207-26.953Q399.404-20.874 403.799-17.322Q408.193-13.77 414.858-13.77Q421.267-14.795 426.394-17.725Q430.166-22.339 432.437-28.345L450.234-24.609Q445.803-13.623 438.04-5.383Q427.493-.146 414.712 1.685ZM463.567 0V-109.13H482.61V-48.853H484.002L513.519-81.885H535.857L504.07-46.436L537.762 0H514.91L489.715-35.083L482.61-27.539V0Z"></path>
+                </g>
+              </svg>
+            </div>
+            <div class="app-nav" role="tablist" aria-label="AirLock app views">
+              <button class="app-tab" role="tab" aria-selected="true" data-tab="sync">Normal Sync</button>
+              <button class="app-tab" role="tab" aria-selected="false" data-tab="cinema">Cinema</button>
+              <button class="app-tab" role="tab" aria-selected="false" data-tab="spatial">AirLock Spatial</button>
+              <button class="app-tab" role="tab" aria-selected="false" data-tab="health">Health</button>
+            </div>
+            <div class="app-side-foot">Settings</div>
+          </aside>
+
+          <div class="app-main">
+            <!-- Tab 1: Normal Sync (mirrors user's uploaded screenshot) -->
+            <div class="app-panel active" data-panel="sync">
+              <div class="app-hdr">
+                <h3 class="app-title">Normal Sync</h3>
+                <div class="app-actions">
+                  <span class="app-chip-btn dim">Match speaker timing</span>
+                  <span class="app-chip-btn">Saved setups</span>
+                  <span class="app-chip-btn">Refresh</span>
+                </div>
+              </div>
+              <div class="app-stab-row">
+                <span class="app-stab-lbl">Stability</span>
+                <div class="app-seg" data-seg>
+                  <button type="button">Responsive</button>
+                  <button type="button" class="on">Balanced</button>
+                  <button type="button">Rock-solid</button>
+                </div>
+              </div>
+              <div class="app-route">
+                <span class="app-route-lbl">Playback routing</span>
+                <span class="app-route-sel">Windows default as reference</span>
+                <span class="app-route-note">Windows plays directly on HDMI TV. AirLock plays on the other selected speakers and delays them to match it.</span>
+              </div>
+              <div class="app-card">
+                <div class="app-spk">
+                  <div class="app-spk-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M11 5 6 9H3v6h3l5 4V5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  </div>
+                  <div>
+                    <div class="app-spk-name">Bedroom Speaker</div>
+                    <div class="app-spk-sub">Bedroom Speaker · Wired</div>
+                  </div>
+                  <div class="app-ch" data-ch>
+                    <button type="button">Left</button><button type="button">Right</button><button type="button" class="on">Both</button>
+                  </div>
+                  <div class="app-slider"><i style="width:100%"></i></div>
+                  <div class="app-ms">0 ms</div>
+                  <button class="app-tgl on" type="button" aria-label="Toggle Bedroom Speaker"></button>
+                </div>
+                <div class="app-spk">
+                  <div class="app-spk-ico" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M11 5 6 9H3v6h3l5 4V5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  </div>
+                  <div>
+                    <div class="app-spk-name">Portable Speaker</div>
+                    <div class="app-spk-sub">Portable Speaker · Wired</div>
+                  </div>
+                  <div class="app-ch" data-ch>
+                    <button type="button">Left</button><button type="button">Right</button><button type="button" class="on">Both</button>
+                  </div>
+                  <div class="app-slider"><i style="width:100%"></i></div>
+                  <div class="app-ms">0 ms</div>
+                  <button class="app-tgl on" type="button" aria-label="Toggle Portable Speaker"></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Cinema Auto -->
+            <div class="app-panel" data-panel="cinema">
+              <div class="app-hdr">
+                <h3 class="app-title">Cinema Auto</h3>
+                <div class="app-actions">
+                  <span class="app-badge">Pair calibrated</span>
+                  <span class="app-chip-btn">Stereo test</span>
+                </div>
+              </div>
+              <div class="app-route">
+                <span class="app-route-lbl">Calibration mic</span>
+                <span class="app-route-sel">USB / Laptop mic at seat</span>
+                <span class="app-route-note">Two short sweeps per speaker match volume, tone, and arrival timing from your listening position.</span>
+              </div>
+              <div class="app-cal-grid">
+                <div class="app-cal-card">
+                  <div class="app-cal-top"><span class="app-spk-name">Left Speaker</span><span class="app-badge">0.0 dB · 0 ms</span></div>
+                  <div class="app-spk-sub">Bedroom Speaker · Calibrated</div>
+                  <div class="app-bars" aria-hidden="true">
+                    <i style="height:55%;animation-delay:0s"></i><i style="height:82%;animation-delay:.12s"></i><i style="height:96%;animation-delay:.24s"></i><i style="height:68%;animation-delay:.36s"></i><i style="height:44%;animation-delay:.48s"></i><i style="height:76%;animation-delay:.6s"></i>
+                  </div>
+                </div>
+                <div class="app-cal-card">
+                  <div class="app-cal-top"><span class="app-spk-name">Right Speaker</span><span class="app-badge">+1.4 dB · +18 ms</span></div>
+                  <div class="app-spk-sub">Portable Speaker · Calibrated</div>
+                  <div class="app-bars" aria-hidden="true">
+                    <i style="height:48%;animation-delay:.2s"></i><i style="height:74%;animation-delay:.32s"></i><i style="height:92%;animation-delay:.44s"></i><i style="height:80%;animation-delay:.56s"></i><i style="height:56%;animation-delay:.68s"></i><i style="height:66%;animation-delay:.8s"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: AirLock Spatial -->
+            <div class="app-panel" data-panel="spatial">
+              <div class="app-hdr">
+                <h3 class="app-title">AirLock Spatial</h3>
+                <div class="app-actions">
+                  <span class="app-chip-btn">Orbit demo</span>
+                </div>
+              </div>
+              <div class="app-stab-row">
+                <span class="app-stab-lbl">Speaker placement</span>
+                <div class="app-seg" data-seg>
+                  <button type="button" class="on">Beside me (±90°)</button>
+                  <button type="button">In front of me (±30°)</button>
+                </div>
+              </div>
+              <div class="app-spatial-stage">
+                <div style="min-width:220px;flex:1">
+                  <div class="app-spk-name">Spatial sound active</div>
+                  <div class="app-spk-sub" style="margin-top:6px;white-space:normal;line-height:1.5">Widens stereo playback across your calibrated pair using regularized KEMAR HRTF filters.</div>
+                  <div style="display:flex;align-items:center;gap:12px;margin-top:16px">
+                    <span class="app-stab-lbl">Strength</span>
+                    <div class="app-slider" style="flex:1;max-width:180px"><i style="width:72%"></i></div>
+                    <span class="app-ms" style="color:#e6e9f2">72%</span>
+                  </div>
+                </div>
+                <svg viewBox="0 0 220 130" width="220" height="130" fill="none" aria-hidden="true">
+                  <ellipse cx="110" cy="65" rx="96" ry="48" stroke="#5aa2ff" stroke-opacity=".28" stroke-width="1.5"></ellipse>
+                  <ellipse cx="110" cy="65" rx="64" ry="32" stroke="#5aa2ff" stroke-opacity=".5" stroke-width="1.5"></ellipse>
+                  <circle cx="52" cy="65" r="10" fill="#fff"></circle>
+                  <circle cx="168" cy="65" r="10" fill="#fff"></circle>
+                  <circle cx="110" cy="65" r="6" fill="#3A78FF"></circle>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Tab 4: Health -->
+            <div class="app-panel" data-panel="health">
+              <div class="app-hdr">
+                <h3 class="app-title">Health</h3>
+                <div class="app-actions">
+                  <span class="app-badge">Steady · 0 rebuffers</span>
+                </div>
+              </div>
+              <div class="app-kpis">
+                <div class="app-kpi"><small>Queue depth</small><strong>48 ms</strong></div>
+                <div class="app-kpi"><small>Drift</small><strong>+0.2 ms</strong></div>
+                <div class="app-kpi"><small>Buffer fill</small><strong>94%</strong></div>
+                <div class="app-kpi"><small>Underruns</small><strong>0</strong></div>
+              </div>
+              <div class="app-chart">
+                <div class="box-head" style="margin-bottom:8px"><span>Software buffering history</span><span style="color:#8fc0ff">60 fps</span></div>
+                <svg viewBox="0 0 560 110" fill="none" style="display:block;width:100%;height:auto" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="appHpFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#3A78FF" stop-opacity=".42"></stop>
+                      <stop offset="1" stop-color="#3A78FF" stop-opacity="0"></stop>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 55H560" stroke="#222530" stroke-width="1" stroke-dasharray="4 4"></path>
+                  <path d="M0 55 C55 48, 95 62, 140 53 C190 42, 235 66, 285 52 C335 38, 390 60, 445 50 C490 43, 525 56, 560 51 L560 110 L0 110 Z" fill="url(#appHpFill)"></path>
+                  <path class="hp" pathLength="400" d="M0 55 C55 48, 95 62, 140 53 C190 42, 235 66, 285 52 C335 38, 390 60, 445 50 C490 43, 525 56, 560 51" stroke="#5aa2ff" stroke-width="2.5" stroke-linecap="round"></path>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Persistent floating playback bar -->
+            <div class="app-bar">
+              <div class="app-bar-left">
+                <div class="app-wave" aria-hidden="true">
+                  <i style="animation-delay:0s"></i><i style="animation-delay:.18s"></i><i style="animation-delay:.36s"></i><i style="animation-delay:.54s"></i>
+                </div>
+                <div>
+                  <div class="app-bar-title" id="appBarMode">Normal Sync</div>
+                  <div class="app-bar-sub" id="appBarSub">Playing on 2 speakers</div>
+                </div>
+              </div>
+              <div class="app-bar-right">
+                <span class="app-stop" id="appBarBtn">Stop Normal Sync</span>
+                <div class="app-vol">
+                  <span>Speaker volume</span>
+                  <div class="app-slider"><i style="width:100%"></i></div>
+                  <span class="tabular" style="color:#fff">100%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -590,6 +882,75 @@
         } else {
           items.forEach(function (el) { el.classList.add('in'); });
         }
+
+        // Interactive live app window showcase
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('.app-tab'));
+        var panels = Array.prototype.slice.call(document.querySelectorAll('.app-panel'));
+        var barMode = document.getElementById('appBarMode');
+        var barSub = document.getElementById('appBarSub');
+        var barBtn = document.getElementById('appBarBtn');
+        var tabMeta = {
+          sync: { mode: 'Normal Sync', sub: 'Playing on 2 speakers', btn: 'Stop Normal Sync' },
+          cinema: { mode: 'Cinema Auto', sub: 'Stereo pair calibrated', btn: 'Stop Cinema' },
+          spatial: { mode: 'AirLock Spatial', sub: 'Spatial sound · 72% strength', btn: 'Switch to Cinema' },
+          health: { mode: 'Normal Sync', sub: 'Engine steady · 0 rebuffers', btn: 'Stop Normal Sync' }
+        };
+        var activeIdx = 0;
+        var cycleTimer = null;
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function setTab(key) {
+          tabs.forEach(function (t, i) {
+            var on = t.getAttribute('data-tab') === key;
+            t.setAttribute('aria-selected', on ? 'true' : 'false');
+            if (on) activeIdx = i;
+          });
+          panels.forEach(function (p) {
+            p.classList.toggle('active', p.getAttribute('data-panel') === key);
+          });
+          if (tabMeta[key] && barMode && barSub && barBtn) {
+            barMode.textContent = tabMeta[key].mode;
+            barSub.textContent = tabMeta[key].sub;
+            barBtn.textContent = tabMeta[key].btn;
+          }
+        }
+
+        function startCycle() {
+          if (reduceMotion || cycleTimer) return;
+          cycleTimer = setInterval(function () {
+            activeIdx = (activeIdx + 1) % tabs.length;
+            setTab(tabs[activeIdx].getAttribute('data-tab'));
+          }, 5200);
+        }
+
+        tabs.forEach(function (t) {
+          t.addEventListener('click', function () {
+            setTab(t.getAttribute('data-tab'));
+            if (cycleTimer) { clearInterval(cycleTimer); cycleTimer = null; }
+          });
+        });
+
+        document.querySelectorAll('[data-seg], [data-ch]').forEach(function (group) {
+          group.querySelectorAll('button').forEach(function (b) {
+            b.addEventListener('click', function () {
+              group.querySelectorAll('button').forEach(function (o) { o.classList.remove('on'); });
+              b.classList.add('on');
+            });
+          });
+        });
+
+        document.querySelectorAll('.app-tgl').forEach(function (tgl) {
+          tgl.addEventListener('click', function () {
+            tgl.classList.toggle('on');
+            var count = document.querySelectorAll('.app-tgl.on').length;
+            tabMeta.sync.sub = count ? ('Playing on ' + count + ' speaker' + (count === 1 ? '' : 's')) : 'No speakers active';
+            if (barSub && tabs[activeIdx].getAttribute('data-tab') === 'sync') {
+              barSub.textContent = tabMeta.sync.sub;
+            }
+          });
+        });
+
+        startCycle();
       })();
     </script>
 </body>
