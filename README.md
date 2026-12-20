@@ -33,6 +33,6 @@ This repository is a zero-build static site ready to deploy directly to **Vercel
 
 ## Attribution
 
-- **AirLock Audio builds on Unisono 1.0 (MIT).**
+- Open-source acknowledgements: Unisono (MIT)
 - **Spatial filter data:** See [SPATIAL-ATTRIBUTION.md](./SPATIAL-ATTRIBUTION.md) for MIT Media Laboratory KEMAR HRTF credits (Bill Gardner and Keith Martin, 1994).
 - Made by [tanishk.net](https://tanishk.net).
