@@ -2,6 +2,7 @@
 
 Official public releases and static download page for **AirLock Audio**, a native Windows app for synchronized multi-speaker playback and seat-calibrated stereo/spatial audio.
 
+- **Website:** [airlock-audio.vercel.app](https://airlock-audio.vercel.app/)
 - **Latest Release:** [v1.0.0](https://github.com/10ishk/airlock-audio-releases/releases/tag/v1.0.0)
 - **Direct Download (Windows x64):** [AirLock-Audio-1.0.0-x64-setup.exe](https://github.com/10ishk/airlock-audio-releases/releases/latest/download/AirLock-Audio-1.0.0-x64-setup.exe)
 - **Installer Size:** 2.44 MB (`2,557,782` bytes)
