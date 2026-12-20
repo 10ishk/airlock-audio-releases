@@ -7,8 +7,6 @@ Official public releases and static download page for **AirLock Audio**, a nativ
 - **Installer Size:** 2.44 MB (`2,557,782` bytes)
 - **SHA-256:** `febdf00f13452c8fc04e0d854cc26387ae102ee6f7f6667d9ef5156d15327e4c`
 
-> This repository hosts only the public download page, release docs, and GitHub Release installers. Application source code is kept in a private repository.
-
 ## Features
 
 - **Normal Sync** — Play the same audio across 2 to 4 Windows outputs (Bluetooth, HDMI, USB, wired) using Windows Process Loopback and shared WASAPI. Zero virtual audio drivers or Python runtime required.
