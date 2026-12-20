@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirLock Audio — Every speaker. One sound.</title>
+<meta name="description" content="Native Windows app for playing synchronized audio across up to four speakers and calibrating a stereo or spatial pair from your seat. Zero virtual audio drivers.">
+<meta property="og:title" content="AirLock Audio for Windows">
+<meta property="og:description" content="Every speaker. One sound. Native Rust WASAPI engine with zero virtual audio drivers.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#050507">
+<link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;background:#050507}
+  body{margin:0;background:#050507;color:#f2f3f5;font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  .site{background:#050507;color:#f2f3f5;overflow-x:clip}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  .site a{color:inherit;text-decoration:none}
+
+  /* Navigation */
+  .nav-shell{position:sticky;top:12px;z-index:20;padding:12px 16px 0}
+  .nav{margin:0 auto;max-width:980px;display:flex;align-items:center;justify-content:space-between;padding:8px 8px 8px 22px;border-radius:99px;background:rgba(24,25,31,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.09)}
+  .nav .ls{display:flex;gap:26px;align-items:center;font-size:14px;color:#c9ccd6}
+  .nav .ls a.hd:hover{color:#fff}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 28px;border-radius:99px;font-weight:600;font-size:16px;transition:background .18s ease,transform .18s ease;cursor:pointer;border:0}
+  .btn:focus-visible{outline:2px solid #A8E0FF;outline-offset:3px}
+  .site a.p,.btn.p{background:#3A78FF;color:#fff}
+  .site a.p:hover,.btn.p:hover{background:#5a90ff}
+  .site a.s,.btn.s{background:#1b1d24;color:#f2f3f5;border:1px solid rgba(255,255,255,.06)}
+  .site a.s:hover,.btn.s:hover{background:#262932}
+  .btn-sm{min-height:38px;padding:0 20px;font-size:14px}
+
+  /* Typography */
+  .eb{color:#5aa2ff;font-size:14px;font-weight:600;letter-spacing:.02em}
+  .g{background:linear-gradient(180deg,#fff 25%,#8a91a2);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .h1{font-size:clamp(50px,10vw,122px);line-height:1;letter-spacing:-.045em;font-weight:600;margin:18px 0 0}
+  .h2{font-size:clamp(36px,6vw,70px);line-height:1.04;letter-spacing:-.04em;font-weight:600;margin:12px 0 0}
+  .lead{font-size:clamp(17px,2vw,20px);line-height:1.58;color:#a9adb8;margin:22px 0 0;max-width:560px}
+  .tabular{font-variant-numeric:tabular-nums}
+
+  /* Hero */
+  .hero{text-align:center;padding:84px 0 0}
+  .hero .lead{margin-left:auto;margin-right:auto;max-width:640px}
+  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+  .hero-meta{margin-top:16px;font-size:13px;color:#7f8596}
+  .stage{position:relative;margin:52px auto 0;max-width:1080px}
+  .stage::before{content:"";position:absolute;left:8%;right:8%;top:10%;bottom:10%;background:radial-gradient(closest-side,rgba(58,120,255,.34),transparent);filter:blur(30px)}
+  .stage svg{position:relative;display:block;width:100%;height:auto;filter:drop-shadow(0 0 26px rgba(58,120,255,.55))}
+  .rg{transform-origin:100px 100px;animation:conv 9s ease-in-out infinite}
+  .ring{transform-box:fill-box;transform-origin:center;opacity:.2;animation:halo 9s ease-out infinite}
+  .st{position:relative;height:30px;margin-top:8px;font-weight:600;font-size:17px;color:#c9ccd6}
+  .st span{position:absolute;left:0;right:0;opacity:0}
+  .st .s3{opacity:1;color:#8fc0ff}
+  .st .s1{animation:st1 9s infinite}
+  .st .s2{animation:st2 9s infinite}
+  .st .s3{animation:st3 9s infinite}
+
+  /* Sections */
+  .sec{padding:156px 0 0;scroll-margin-top:84px}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:56px;align-items:center}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:26px}
+  .chips span{padding:7px 14px;border-radius:99px;background:#17181e;border:1px solid #262830;color:#c9ccd6;font-size:14px}
+  .box{background:#0c0d11;border:1px solid #1d1f26;border-radius:32px;padding:28px}
+
+  /* Sync lanes */
+  .lane{display:grid;grid-template-columns:138px 1fr;align-items:center;gap:12px;height:64px;border-top:1px solid #1b1d23}
+  .lane:first-child{border-top:0}
+  .lane .n{font-size:14px;color:#a9adb8}
+  .tr{position:relative;height:40px;overflow:hidden}
+  .tr::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:#3A78FF;opacity:.7}
+  .pl{position:absolute;left:50%;top:6px;width:150px;height:28px;border-radius:14px;background:#3A78FF;display:flex;align-items:center;justify-content:space-around;padding:0 14px;animation:al 8s ease-in-out infinite;--o:-120px}
+  .pl b{width:4px;border-radius:2px;background:rgba(255,255,255,.85)}
+  .lk{text-align:center;margin-top:14px;font-weight:600;color:#8fc0ff;font-size:15px;animation:lkk 8s infinite}
+
+  /* Cinema & Spatial visuals */
+  .rcl{transform-box:fill-box;transform-origin:center;opacity:.25;animation:rg 6s linear infinite}
+  .lnL{animation:lnL 6s infinite}.lnR{animation:lnR 6s infinite}
+  .spL{animation:spL 6s infinite}.spR{animation:spR 6s infinite}
+  .wd{transform-origin:260px 150px;animation:wd 7s ease-in-out infinite}
+  .l1{opacity:0;animation:l1 7s infinite}.l2{animation:l2 7s infinite}
+
+  /* Screenshot */
+  .shot{position:relative;margin:48px auto 0;max-width:1080px}
+  .shot::before{content:"";position:absolute;inset:10% 6% -8% 6%;background:#3A78FF;opacity:.24;filter:blur(90px);border-radius:50%}
+  .shot img{position:relative;display:block;width:100%;height:auto;border-radius:16px;border:1px solid #2a2c33;box-shadow:0 40px 90px rgba(0,0,0,.72)}
+
+  /* Bento */
+  .bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:48px}
+  .tile{background:#0f1015;border:1px solid #1d1f26;border-radius:30px;padding:28px;min-height:290px;display:flex;flex-direction:column}
+  .tile h3{font-size:21px;letter-spacing:-.02em;margin:0;font-weight:600}
+  .tile p{margin:8px 0 0;color:#a9adb8;font-size:15px;line-height:1.52}
+  .tile .v{margin-top:auto;padding-top:24px}
+  .seg{position:relative;display:flex;background:#1a1c23;border-radius:99px;padding:4px;font-size:13px;font-weight:600;color:#c9ccd6}
+  .seg span{flex:1;text-align:center;padding:9px 0;position:relative;z-index:1}
+  .seg i{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/3);border-radius:99px;background:#3A78FF;transform:translateX(100%);animation:th 9s ease-in-out infinite}
+  .row{padding:10px 14px;border-radius:12px;font-size:14px;color:#dfe2ea}
+  .row:nth-child(2){background:#1f3a66}
+  .r1{animation:hl 9s infinite}.r2{animation:hl 9s 3s infinite}.r3{animation:hl 9s 6s infinite}
+  .dots{display:flex;gap:12px}
+  .dots i{width:40px;height:40px;border-radius:50%;background:#3A78FF;animation:lit 6s infinite}
+  .hp{stroke-dasharray:400;stroke-dashoffset:0;animation:dr 6s ease-out infinite}
+
+  /* Download section */
+  .dl{margin-top:156px;border-radius:44px;padding:72px 32px;text-align:center;background:radial-gradient(ellipse at 50% 0,#16264a,#0b0c10 70%);border:1px solid #23252d;scroll-margin-top:84px}
+  .dl .ic{display:inline-block;line-height:0;filter:drop-shadow(0 20px 50px rgba(58,120,255,.45))}
+  .meta{color:#a9adb8;font-size:14px;line-height:1.9;margin-top:24px}
+  .hash-row{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:12px;color:#c9ccd6}
+  .hash-row code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;word-break:break-all;color:#a9adb8}
+  .copy-btn{background:transparent;border:0;color:#8fc0ff;font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:2px 6px;border-radius:6px}
+  .copy-btn:hover{background:rgba(90,162,255,.14);color:#fff}
+  .copy-btn:focus-visible{outline:2px solid #A8E0FF;outline-offset:2px}
+  .dl-sublinks{margin-top:14px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;font-size:13px;color:#8fc0ff}
+  .dl-sublinks a:hover{text-decoration:underline}
+
+  /* Quick setup & SmartScreen */
+  .setup{margin-top:32px;background:#0c0d11;border:1px solid #1d1f26;border-radius:28px;padding:32px;scroll-margin-top:84px}
+  .setup-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+  .setup-head h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em}
+  .setup-head span{font-size:13px;color:#7f8596}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+  .step{border-top:1px solid #1b1d23;padding-top:16px}
+  .step-num{font-size:12px;font-weight:600;color:#5aa2ff;letter-spacing:.04em;text-transform:uppercase}
+  .step h4{margin:6px 0 6px;font-size:15px;font-weight:600;color:#f2f3f5}
+  .step p{margin:0;font-size:14px;line-height:1.55;color:#a9adb8}
+  .step strong{color:#dfe2ea;font-weight:600}
+
+  /* Footer */
+  footer{margin-top:96px;padding:36px 0 56px;border-top:1px solid #17181d;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;color:#a9adb8;font-size:14px}
+  .foot-links{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+  .foot-links a{color:#c9ccd6}
+  .foot-links a:hover{color:#fff;text-decoration:underline}
+  .dot-sep{color:#494d5a}
+
+  /* Keyframes */
+  @keyframes conv{0%,22%{transform:scaleY(1)}58%,86%{transform:scaleY(0)}100%{transform:scaleY(1)}}
+  @keyframes st1{0%,20%{opacity:1}26%,100%{opacity:0}}
+  @keyframes st2{0%,20%{opacity:0}26%,48%{opacity:1}54%,100%{opacity:0}}
+  @keyframes st3{0%,54%{opacity:0}60%,84%{opacity:1}90%,100%{opacity:0}}
+  @keyframes halo{0%,56%{opacity:0;transform:scale(1)}60%{opacity:.55}86%{opacity:0;transform:scale(3.4)}100%{opacity:0}}
+  @keyframes al{0%,16%{transform:translateX(var(--o));background:#2a2d36}46%,86%{transform:none;background:#3A78FF}100%{transform:translateX(var(--o));background:#2a2d36}}
+  @keyframes lkk{0%,44%{opacity:0}50%,86%{opacity:1}92%,100%{opacity:0}}
+  @keyframes rg{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(17)}}
+  @keyframes lnL{0%,4%{opacity:0}10%,40%{opacity:.95}48%,100%{opacity:0}}
+  @keyframes lnR{0%,50%{opacity:0}56%,90%{opacity:.95}98%,100%{opacity:0}}
+  @keyframes spL{0%,4%{fill:#23252c}10%,40%{fill:#3A78FF}48%,100%{fill:#23252c}}
+  @keyframes spR{0%,50%{fill:#23252c}56%,90%{fill:#3A78FF}98%,100%{fill:#23252c}}
+  @keyframes wd{0%,10%{transform:scaleX(.42)}50%,90%{transform:scaleX(1)}100%{transform:scaleX(.42)}}
+  @keyframes l1{0%,30%{opacity:1}40%,100%{opacity:0}}
+  @keyframes l2{0%,30%{opacity:0}40%,90%{opacity:1}100%{opacity:0}}
+  @keyframes th{0%,25%{transform:translateX(0)}33%,58%{transform:translateX(100%)}66%,91%{transform:translateX(200%)}100%{transform:translateX(0)}}
+  @keyframes hl{0%,30%{background:#1f3a66}34%,100%{background:transparent}}
+  @keyframes lit{0%,8%{background:#2a2d36}14%,88%{background:#3A78FF}100%{background:#2a2d36}}
+  @keyframes dr{0%{stroke-dashoffset:400}60%,100%{stroke-dashoffset:0}}
+
+  @media(max-width:720px){
+    .wrap{padding:0 20px}
+    .nav .ls a.hd{display:none}
+    .sec{padding-top:104px}
+    .dl{margin-top:104px;padding:52px 22px}
+    .lane{grid-template-columns:96px 1fr}
+    .setup{padding:24px 20px}
+    .cinema-visual{order:2}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .site *{animation:none!important;transition:none!important}
+    .rg{transform:scaleY(0)}
+    .st .s1,.st .s2{opacity:0}
+    .st .s3{opacity:1}
+  }
+</style>
+</head>
+<body>
+<div class="site" id="top">
+  <div class="nav-shell">
+    <nav class="nav" aria-label="Primary navigation">
+      <a href="#top" aria-label="AirLock Audio home" style="line-height:0">
+        <svg width="132" height="26" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -139.4 860.1 169.6" fill="none">
+          <g transform="translate(0 -54.6) scale(1.7) translate(-24 -100)">
+            <defs>
+              <linearGradient id="gn1" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="170" y2="0">
+                <stop offset="0" stop-color="#A8E0FF"></stop>
+                <stop offset="1" stop-color="#3A78FF"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M30.00 100.00 L31.00 96.45 L32.00 92.94 L33.00 89.51 L34.00 86.20 L35.00 83.03 L36.00 80.05 L37.00 77.29 L38.00 74.77 L39.00 72.52 L40.00 70.57 L41.00 68.93 L42.00 67.61 L43.00 66.64 L44.00 66.02 L45.00 65.74 L46.00 65.81 L47.00 66.23 L48.00 66.98 L49.00 68.05 L50.00 69.44 L51.00 71.10 L52.00 73.04 L53.00 75.21 L54.00 77.59 L55.00 80.16 L56.00 82.88 L57.00 85.71 L58.00 88.64 L59.00 91.61 L60.00 94.61 L61.00 97.59 L62.00 100.53 L63.00 103.39 L64.00 106.15 L65.00 108.77 L66.00 111.23 L67.00 113.52 L68.00 115.60 L69.00 117.47 L70.00 119.10 L71.00 120.48 L72.00 121.62 L73.00 122.50 L74.00 123.12 L75.00 123.48 L76.00 123.59 L77.00 123.45 L78.00 123.07 L79.00 122.47 L80.00 121.66 L81.00 120.66 L82.00 119.48 L83.00 118.15 L84.00 116.68 L85.00 115.10 L86.00 113.42 L87.00 111.68 L88.00 109.90 L89.00 108.09 L90.00 106.28 L91.00 104.49 L92.00 102.74 L93.00 101.04 L94.00 99.42 L95.00 97.89 L96.00 96.46 L97.00 95.15 L98.00 93.96 L99.00 92.90 L100.00 91.98 L101.00 91.20 L102.00 90.57 L103.00 90.08 L104.00 89.72 L105.00 89.51 L106.00 89.43 L107.00 89.47 L108.00 89.62 L109.00 89.89 L110.00 90.25 L111.00 90.70 L112.00 91.22 L113.00 91.81 L114.00 92.45 L115.00 93.13 L116.00 93.83 L117.00 94.55 L118.00 95.28 L119.00 96.00 L120.00 96.71 L121.00 97.40 L122.00 98.05 L123.00 98.67 L124.00 99.25 L125.00 99.78 L126.00 100.25 L127.00 100.68 L128.00 101.05 L129.00 101.36 L130.00 101.62 L131.00 101.83 L132.00 101.98 L133.00 102.09 L134.00 102.15 L135.00 102.17 L136.00 102.15 L137.00 102.10 L138.00 102.02 L139.00 101.91 L140.00 101.79 L141.00 101.66 L142.00 101.51 L143.00 101.36 L144.00 101.21 L145.00 101.06 L146.00 100.91 L147.00 100.77 L148.00 100.64 L149.00 100.52 L150.00 100.41 L151.00 100.32 L152.00 100.24 L153.00 100.17 L154.00 100.11 L155.00 100.06 L156.00 100.03 L157.00 100.01 L158.00 99.99 L159.00 99.98 L160.00 99.97 L161.00 99.97 L162.00 99.98 L163.00 99.98 L164.00 99.99 L165.00 99.99 L166.00 99.99 L167.00 100.00 L168.00 100.00 L169.00 100.00 L170.00 100.00" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+            <path d="M30.00 100.00 L31.00 103.55 L32.00 107.06 L33.00 110.49 L34.00 113.80 L35.00 116.97 L36.00 119.95 L37.00 122.71 L38.00 125.23 L39.00 127.48 L40.00 129.43 L41.00 131.07 L42.00 132.39 L43.00 133.36 L44.00 133.98 L45.00 134.26 L46.00 134.19 L47.00 133.77 L48.00 133.02 L49.00 131.95 L50.00 130.56 L51.00 128.90 L52.00 126.96 L53.00 124.79 L54.00 122.41 L55.00 119.84 L56.00 117.12 L57.00 114.29 L58.00 111.36 L59.00 108.39 L60.00 105.39 L61.00 102.41 L62.00 99.47 L63.00 96.61 L64.00 93.85 L65.00 91.23 L66.00 88.77 L67.00 86.48 L68.00 84.40 L69.00 82.53 L70.00 80.90 L71.00 79.52 L72.00 78.38 L73.00 77.50 L74.00 76.88 L75.00 76.52 L76.00 76.41 L77.00 76.55 L78.00 76.93 L79.00 77.53 L80.00 78.34 L81.00 79.34 L82.00 80.52 L83.00 81.85 L84.00 83.32 L85.00 84.90 L86.00 86.58 L87.00 88.32 L88.00 90.10 L89.00 91.91 L90.00 93.72 L91.00 95.51 L92.00 97.26 L93.00 98.96 L94.00 100.58 L95.00 102.11 L96.00 103.54 L97.00 104.85 L98.00 106.04 L99.00 107.10 L100.00 108.02 L101.00 108.80 L102.00 109.43 L103.00 109.92 L104.00 110.28 L105.00 110.49 L106.00 110.57 L107.00 110.53 L108.00 110.38 L109.00 110.11 L110.00 109.75 L111.00 109.30 L112.00 108.78 L113.00 108.19 L114.00 107.55 L115.00 106.87 L116.00 106.17 L117.00 105.45 L118.00 104.72 L119.00 104.00 L120.00 103.29 L121.00 102.60 L122.00 101.95 L123.00 101.33 L124.00 100.75 L125.00 100.22 L126.00 99.75 L127.00 99.32 L128.00 98.95 L129.00 98.64 L130.00 98.38 L131.00 98.17 L132.00 98.02 L133.00 97.91 L134.00 97.85 L135.00 97.83 L136.00 97.85 L137.00 97.90 L138.00 97.98 L139.00 98.09 L140.00 98.21 L141.00 98.34 L142.00 98.49 L143.00 98.64 L144.00 98.79 L145.00 98.94 L146.00 99.09 L147.00 99.23 L148.00 99.36 L149.00 99.48 L150.00 99.59 L151.00 99.68 L152.00 99.76 L153.00 99.83 L154.00 99.89 L155.00 99.94 L156.00 99.97 L157.00 99.99 L158.00 100.01 L159.00 100.02 L160.00 100.03 L161.00 100.03 L162.00 100.02 L163.00 100.02 L164.00 100.01 L165.00 100.01 L166.00 100.01 L167.00 100.00 L168.00 100.00 L169.00 100.00 L170.00 100.00" stroke="url(#gn1)" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+            <circle cx="170" cy="100" r="9.03" fill="#FFFFFF"></circle>
+          </g>
+          <g transform="translate(309.2 0)" fill="#FFFFFF">
+            <path d="M3.662109375 0.0 41.748046875 -109.130859375H66.5771484375L105.5419921875 0.0H84.08203125L74.853515625 -27.0263671875H33.984375L25.048828125 0.0ZM69.43359375 -42.7734375 64.6728515625 -56.689453125Q61.81640625 -65.478515625 58.740234375 -76.611328125Q56.54296875 -84.521484375 53.9794921875 -93.9697265625Q51.5625 -84.375 49.4384765625 -76.3916015625Q46.435546875 -65.185546875 43.798828125 -56.689453125L39.1845703125 -42.7734375ZM116.23828125 0.0V-81.884765625H135.28125V0.0ZM125.759765625 -93.45703125Q121.21875 -93.45703125 117.95947265625 -96.533203125Q114.7001953125 -99.609375 114.7001953125 -103.857421875Q114.7001953125 -108.251953125 117.95947265625 -111.29150390625Q121.21875 -114.3310546875 125.759765625 -114.3310546875Q130.3740234375 -114.3310546875 133.63330078125 -111.29150390625Q136.892578125 -108.251953125 136.892578125 -103.9306640625Q136.892578125 -99.609375 133.63330078125 -96.533203125Q130.3740234375 -93.45703125 125.759765625 -93.45703125ZM152.49609375 0.0V-81.884765625H170.953125V-68.1884765625H171.83203125Q174.029296875 -75.29296875 179.5224609375 -79.13818359375Q185.015625 -82.9833984375 192.046875 -82.9833984375Q193.658203125 -82.9833984375 195.6357421875 -82.8369140625Q197.61328125 -82.6904296875 199.0048828125 -82.470703125V-64.9658203125Q197.8330078125 -65.33203125 195.1962890625 -65.625Q192.5595703125 -65.91796875 189.99609375 -65.91796875Q184.72265625 -65.91796875 180.51123046875 -63.6474609375Q176.2998046875 -61.376953125 173.91943359375 -57.38525390625Q171.5390625 -53.3935546875 171.5390625 -48.193359375V0.0ZM209.9208984375 0.0V-109.130859375H229.4765625V-16.4794921875H277.669921875V0.0ZM326.37890625 1.6845703125Q314.4404296875 1.6845703125 305.6513671875 -3.62548828125Q296.8623046875 -8.935546875 292.06494140625 -18.42041015625Q287.267578125 -27.9052734375 287.267578125 -40.5029296875Q287.267578125 -53.2470703125 292.06494140625 -62.80517578125Q296.8623046875 -72.36328125 305.6513671875 -77.63671875Q314.4404296875 -82.91015625 326.37890625 -82.91015625Q338.390625 -82.91015625 347.1796875 -77.63671875Q355.96875 -72.36328125 360.76611328125 -62.80517578125Q365.5634765625 -53.2470703125 365.5634765625 -40.5029296875Q365.5634765625 -27.9052734375 360.76611328125 -18.42041015625Q355.96875 -8.935546875 347.1796875 -3.62548828125Q338.390625 1.6845703125 326.37890625 1.6845703125ZM326.37890625 -13.76953125Q333.0439453125 -13.76953125 337.47509765625 -17.3583984375Q341.90625 -20.947265625 344.06689453125 -27.0263671875Q346.2275390625 -33.10546875 346.2275390625 -40.576171875Q346.2275390625 -48.1201171875 344.06689453125 -54.19921875Q341.90625 -60.2783203125 337.47509765625 -63.8671875Q333.0439453125 -67.4560546875 326.37890625 -67.4560546875Q319.7138671875 -67.4560546875 315.35595703125 -63.8671875Q310.998046875 -60.2783203125 308.83740234375 -54.23583984375Q306.6767578125 -48.193359375 306.6767578125 -40.576171875Q306.6767578125 -33.10546875 308.83740234375 -27.0263671875Q310.998046875 -20.947265625 315.35595703125 -17.3583984375Q319.7138671875 -13.76953125 326.37890625 -13.76953125ZM414.7119140625 1.6845703125Q402.7734375 1.6845703125 393.984375 -3.62548828125Q385.1953125 -8.935546875 380.39794921875 -18.42041015625Q375.6005859375 -27.9052734375 375.6005859375 -40.5029296875Q375.6005859375 -53.2470703125 380.39794921875 -62.80517578125Q385.1953125 -72.36328125 393.984375 -77.63671875Q402.7734375 -82.91015625 414.7119140625 -82.91015625Q421.5234375 -82.91015625 427.3828125 -81.15234375Q433.2421875 -79.39453125 437.8564453125 -76.06201171875Q442.470703125 -72.7294921875 445.58349609375 -67.96875Q448.6962890625 -63.2080078125 450.0146484375 -57.2021484375L432.216796875 -53.466796875Q431.4111328125 -56.6162109375 429.90966796875 -59.21630859375Q428.408203125 -61.81640625 426.2109375 -63.6474609375Q424.013671875 -65.478515625 421.1572265625 -66.46728515625Q418.30078125 -67.4560546875 414.8583984375 -67.4560546875Q408.193359375 -67.4560546875 403.798828125 -63.90380859375Q399.404296875 -60.3515625 397.20703125 -54.30908203125Q395.009765625 -48.2666015625 395.009765625 -40.576171875Q395.009765625 -33.0322265625 397.20703125 -26.953125Q399.404296875 -20.8740234375 403.798828125 -17.32177734375Q408.193359375 -13.76953125 414.8583984375 -13.76953125Q418.3740234375 -13.76953125 421.26708984375 -14.794921875Q424.16015625 -15.8203125 426.39404296875 -17.724609375Q428.6279296875 -19.62890625 430.166015625 -22.3388671875Q431.7041015625 -25.048828125 432.4365234375 -28.3447265625L450.234375 -24.609375Q448.916015625 -18.45703125 445.80322265625 -13.623046875Q442.6904296875 -8.7890625 438.03955078125 -5.38330078125Q433.388671875 -1.9775390625 427.49267578125 -0.146484375Q421.5966796875 1.6845703125 414.7119140625 1.6845703125ZM463.5673828125 0.0V-109.130859375H482.6103515625V-48.8525390625H484.001953125L513.5185546875 -81.884765625H535.857421875L504.0703125 -46.435546875L537.76171875 0.0H514.91015625L489.71484375 -35.0830078125L482.6103515625 -27.5390625V0.0Z"></path>
+          </g>
+        </svg>
+      </a>
+      <div class="ls">
+        <a class="hd" href="#sync">Sync</a>
+        <a class="hd" href="#cinema">Cinema</a>
+        <a class="hd" href="#spatial">Spatial</a>
+        <a class="hd" href="#setup">Setup</a>
+        <a class="btn p btn-sm" href="https://github.com/10ishk/airlock-audio-releases/releases/latest/download/AirLock-Audio-1.0.0-x64-setup.exe">Download</a>
+      </div>
+    </nav>
+  </div>
+
+  <main class="wrap">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="eb">AirLock Audio for Windows</div>
+      <h1 class="h1 g">Every speaker.<br>One sound.</h1>
+      <p class="lead">A native Rust WASAPI engine that keeps all your Windows speakers in perfect time—then calibrates them into a home cinema from the seat you actually sit in. Zero virtual audio drivers.</p>
+      <div class="cta">
+        <a class="btn p" href="https://github.com/10ishk/airlock-audio-releases/releases/latest/download/AirLock-Audio-1.0.0-x64-setup.exe">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0-3.25-3.25M8 10l3.25-3.25M2.5 13h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download for Windows
+        </a>
+        <a class="btn s" href="#sync">See how it works</a>
+      </div>
+      <div class="hero-meta tabular">v1.0.0 · 2.44 MB · Windows 11 (build 20348+ x64)</div>
+      <div class="stage">
+        <svg viewBox="16 58 170 84" fill="none" role="img" aria-label="Two audio signals converging into one locked line">
+          <defs>
+            <linearGradient id="hg" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="170" y2="0">
+              <stop offset="0" stop-color="#A8E0FF"></stop>
+              <stop offset="1" stop-color="#3A78FF"></stop>
+            </linearGradient>
+          </defs>
+          <g class="rg">
+            <path d="M30.00 100.00 L31.00 96.45 L32.00 92.94 L33.00 89.51 L34.00 86.20 L35.00 83.03 L36.00 80.05 L37.00 77.29 L38.00 74.77 L39.00 72.52 L40.00 70.57 L41.00 68.93 L42.00 67.61 L43.00 66.64 L44.00 66.02 L45.00 65.74 L46.00 65.81 L47.00 66.23 L48.00 66.98 L49.00 68.05 L50.00 69.44 L51.00 71.10 L52.00 73.04 L53.00 75.21 L54.00 77.59 L55.00 80.16 L56.00 82.88 L57.00 85.71 L58.00 88.64 L59.00 91.61 L60.00 94.61 L61.00 97.59 L62.00 100.53 L63.00 103.39 L64.00 106.15 L65.00 108.77 L66.00 111.23 L67.00 113.52 L68.00 115.60 L69.00 117.47 L70.00 119.10 L71.00 120.48 L72.00 121.62 L73.00 122.50 L74.00 123.12 L75.00 123.48 L76.00 123.59 L77.00 123.45 L78.00 123.07 L79.00 122.47 L80.00 121.66 L81.00 120.66 L82.00 119.48 L83.00 118.15 L84.00 116.68 L85.00 115.10 L86.00 113.42 L87.00 111.68 L88.00 109.90 L89.00 108.09 L90.00 106.28 L91.00 104.49 L92.00 102.74 L93.00 101.04 L94.00 99.42 L95.00 97.89 L96.00 96.46 L97.00 95.15 L98.00 93.96 L99.00 92.90 L100.00 91.98 L101.00 91.20 L102.00 90.57 L103.00 90.08 L104.00 89.72 L105.00 89.51 L106.00 89.43 L107.00 89.47 L108.00 89.62 L109.00 89.89 L110.00 90.25 L111.00 90.70 L112.00 91.22 L113.00 91.81 L114.00 92.45 L115.00 93.13 L116.00 93.83 L117.00 94.55 L118.00 95.28 L119.00 96.00 L120.00 96.71 L121.00 97.40 L122.00 98.05 L123.00 98.67 L124.00 99.25 L125.00 99.78 L126.00 100.25 L127.00 100.68 L128.00 101.05 L129.00 101.36 L130.00 101.62 L131.00 101.83 L132.00 101.98 L133.00 102.09 L134.00 102.15 L135.00 102.17 L136.00 102.15 L137.00 102.10 L138.00 102.02 L139.00 101.91 L140.00 101.79 L141.00 101.66 L142.00 101.51 L143.00 101.36 L144.00 101.21 L145.00 101.06 L146.00 100.91 L147.00 100.77 L148.00 100.64 L149.00 100.52 L150.00 100.41 L151.00 100.32 L152.00 100.24 L153.00 100.17 L154.00 100.11 L155.00 100.06 L156.00 100.03 L157.00 100.01 L158.00 99.99 L159.00 99.98 L160.00 99.97 L161.00 99.97 L162.00 99.98 L163.00 99.98 L164.00 99.99 L165.00 99.99 L166.00 99.99 L167.00 100.00 L168.00 100.00 L169.00 100.00 L170.00 100.00" stroke="#fff" stroke-opacity=".9" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+            <path d="M30.00 100.00 L31.00 103.55 L32.00 107.06 L33.00 110.49 L34.00 113.80 L35.00 116.97 L36.00 119.95 L37.00 122.71 L38.00 125.23 L39.00 127.48 L40.00 129.43 L41.00 131.07 L42.00 132.39 L43.00 133.36 L44.00 133.98 L45.00 134.26 L46.00 134.19 L47.00 133.77 L48.00 133.02 L49.00 131.95 L50.00 130.56 L51.00 128.90 L52.00 126.96 L53.00 124.79 L54.00 122.41 L55.00 119.84 L56.00 117.12 L57.00 114.29 L58.00 111.36 L59.00 108.39 L60.00 105.39 L61.00 102.41 L62.00 99.47 L63.00 96.61 L64.00 93.85 L65.00 91.23 L66.00 88.77 L67.00 86.48 L68.00 84.40 L69.00 82.53 L70.00 80.90 L71.00 79.52 L72.00 78.38 L73.00 77.50 L74.00 76.88 L75.00 76.52 L76.00 76.41 L77.00 76.55 L78.00 76.93 L79.00 77.53 L80.00 78.34 L81.00 79.34 L82.00 80.52 L83.00 81.85 L84.00 83.32 L85.00 84.90 L86.00 86.58 L87.00 88.32 L88.00 90.10 L89.00 91.91 L90.00 93.72 L91.00 95.51 L92.00 97.26 L93.00 98.96 L94.00 100.58 L95.00 102.11 L96.00 103.54 L97.00 104.85 L98.00 106.04 L99.00 107.10 L100.00 108.02 L101.00 108.80 L102.00 109.43 L103.00 109.92 L104.00 110.28 L105.00 110.49 L106.00 110.57 L107.00 110.53 L108.00 110.38 L109.00 110.11 L110.00 109.75 L111.00 109.30 L112.00 108.78 L113.00 108.19 L114.00 107.55 L115.00 106.87 L116.00 106.17 L117.00 105.45 L118.00 104.72 L119.00 104.00 L120.00 103.29 L121.00 102.60 L122.00 101.95 L123.00 101.33 L124.00 100.75 L125.00 100.22 L126.00 99.75 L127.00 99.32 L128.00 98.95 L129.00 98.64 L130.00 98.38 L131.00 98.17 L132.00 98.02 L133.00 97.91 L134.00 97.85 L135.00 97.83 L136.00 97.85 L137.00 97.90 L138.00 97.98 L139.00 98.09 L140.00 98.21 L141.00 98.34 L142.00 98.49 L143.00 98.64 L144.00 98.79 L145.00 98.94 L146.00 99.09 L147.00 99.23 L148.00 99.36 L149.00 99.48 L150.00 99.59 L151.00 99.68 L152.00 99.76 L153.00 99.83 L154.00 99.89 L155.00 99.94 L156.00 99.97 L157.00 99.99 L158.00 100.01 L159.00 100.02 L160.00 100.03 L161.00 100.03 L162.00 100.02 L163.00 100.02 L164.00 100.01 L165.00 100.01 L166.00 100.01 L167.00 100.00 L168.00 100.00 L169.00 100.00 L170.00 100.00" stroke="url(#hg)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+          </g>
+          <circle class="ring" cx="170" cy="100" r="6.5" fill="#3A78FF"></circle>
+          <circle cx="170" cy="100" r="6.5" fill="#fff"></circle>
+        </svg>
+        <div class="st">
+          <span class="s1">Searching for speakers</span>
+          <span class="s2">Syncing</span>
+          <span class="s3">Locked</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Normal Sync -->
+    <section class="sec two" id="sync">
+      <div>
+        <div class="eb">Normal Sync</div>
+        <h2 class="h2 g">Four speakers.<br>One moment.</h2>
+        <p class="lead">Every Bluetooth, HDMI, USB, or wired speaker plays a little late in its own way. AirLock captures system audio with Windows Process Loopback—no virtual driver or Python runtime—and delays each output just enough so sound arrives together.</p>
+        <div class="chips">
+          <span>Responsive</span>
+          <span>Balanced</span>
+          <span>Rock-solid</span>
+          <span>Zero virtual drivers</span>
+        </div>
+      </div>
+      <div class="box" aria-label="Four speaker lanes aligning to the center sync line">
+        <div class="lane"><span class="n">Desk speakers</span><div class="tr"><i class="pl" style="--o:-150px;animation-delay:0s"><b style="height:10px"></b><b style="height:18px"></b><b style="height:12px"></b><b style="height:16px"></b><b style="height:8px"></b></i></div></div>
+        <div class="lane"><span class="n">TV soundbar</span><div class="tr"><i class="pl" style="--o:110px;animation-delay:-.5s"><b style="height:14px"></b><b style="height:10px"></b><b style="height:18px"></b><b style="height:12px"></b><b style="height:16px"></b></i></div></div>
+        <div class="lane"><span class="n">Bluetooth speaker</span><div class="tr"><i class="pl" style="--o:-60px;animation-delay:-1s"><b style="height:8px"></b><b style="height:16px"></b><b style="height:12px"></b><b style="height:18px"></b><b style="height:10px"></b></i></div></div>
+        <div class="lane"><span class="n">Laptop</span><div class="tr"><i class="pl" style="--o:160px;animation-delay:-1.5s"><b style="height:16px"></b><b style="height:12px"></b><b style="height:8px"></b><b style="height:14px"></b><b style="height:18px"></b></i></div></div>
+        <div class="lk">Locked</div>
+      </div>
+    </section>
+
+    <!-- Cinema Auto -->
+    <section class="sec two" id="cinema">
+      <div class="box cinema-visual">
+        <svg viewBox="0 0 520 400" fill="none" role="img" aria-label="Top-down room with two speakers calibrating toward the listener seat">
+          <rect x="10" y="10" width="500" height="380" rx="44" stroke="#23252c" stroke-width="2"></rect>
+          <rect x="160" y="30" width="200" height="10" rx="5" fill="#2a2d36"></rect>
+          <path class="lnL" d="M260 300L70 100" stroke="#5aa2ff" stroke-width="2" stroke-dasharray="6 8"></path>
+          <path class="lnR" d="M260 300L450 100" stroke="#5aa2ff" stroke-width="2" stroke-dasharray="6 8"></path>
+          <rect class="spL" x="48" y="62" width="44" height="82" rx="22" fill="#23252c"></rect>
+          <rect class="spR" x="428" y="62" width="44" height="82" rx="22" fill="#23252c"></rect>
+          <rect x="180" y="326" width="160" height="40" rx="20" fill="#16171d"></rect>
+          <circle class="rcl" cx="260" cy="300" r="14" stroke="#5aa2ff" stroke-width="2" vector-effect="non-scaling-stroke" style="animation-delay:0s"></circle>
+          <circle class="rcl" cx="260" cy="300" r="14" stroke="#5aa2ff" stroke-width="2" vector-effect="non-scaling-stroke" style="animation-delay:-2s"></circle>
+          <circle class="rcl" cx="260" cy="300" r="14" stroke="#5aa2ff" stroke-width="2" vector-effect="non-scaling-stroke" style="animation-delay:-4s"></circle>
+          <circle cx="260" cy="300" r="12" fill="#fff"></circle>
+          <circle cx="260" cy="300" r="5" fill="#3A78FF"></circle>
+          <text x="70" y="168" fill="#a9adb8" font-family="Inter,sans-serif" font-size="13" text-anchor="middle">Left</text>
+          <text x="450" y="168" fill="#a9adb8" font-family="Inter,sans-serif" font-size="13" text-anchor="middle">Right</text>
+          <text x="260" y="352" fill="#a9adb8" font-family="Inter,sans-serif" font-size="13" text-anchor="middle">Your seat</text>
+        </svg>
+      </div>
+      <div>
+        <div class="eb">Cinema Auto</div>
+        <h2 class="h2 g">Measured from<br>your seat.</h2>
+        <p class="lead">Turn two separately connected speakers into a dedicated left and right stereo pair—even beside an HDMI TV. AirLock runs a quick 2-chirp microphone calibration where you sit, then matches level, tone, and timing automatically.</p>
+        <div class="chips">
+          <span>Level</span>
+          <span>Tone</span>
+          <span>Timing</span>
+          <span>2-chirp calibration</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- AirLock Spatial -->
+    <section class="sec two" id="spatial">
+      <div>
+        <div class="eb">AirLock Spatial</div>
+        <h2 class="h2 g">Stereo, with<br>room to breathe.</h2>
+        <p class="lead">Using the same measured pair from Cinema Auto, choose <strong>Beside me</strong> (±90°) or <strong>In front of me</strong> (±30°), tune spatial strength, and compare live against standard Cinema sound with the built-in orbit demo.</p>
+        <div class="chips">
+          <span>Beside me (±90°)</span>
+          <span>In front of me (±30°)</span>
+          <span>Orbit demo</span>
+        </div>
+      </div>
+      <div class="box">
+        <svg viewBox="0 0 520 300" fill="none" role="img" aria-label="Stereo field widening around the listener">
+          <defs>
+            <radialGradient id="sg" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#3A78FF" stop-opacity=".55"></stop>
+              <stop offset="1" stop-color="#3A78FF" stop-opacity="0"></stop>
+            </radialGradient>
+          </defs>
+          <g class="wd">
+            <ellipse cx="260" cy="150" rx="250" ry="120" fill="url(#sg)"></ellipse>
+            <ellipse cx="260" cy="150" rx="170" ry="78" stroke="#5aa2ff" stroke-opacity=".45" stroke-width="1.5"></ellipse>
+            <ellipse cx="260" cy="150" rx="236" ry="108" stroke="#5aa2ff" stroke-opacity=".22" stroke-width="1.5"></ellipse>
+          </g>
+          <circle cx="150" cy="150" r="20" fill="#fff"></circle>
+          <circle cx="370" cy="150" r="20" fill="#fff"></circle>
+          <circle cx="260" cy="150" r="9" fill="#3A78FF"></circle>
+          <text class="l1" x="260" y="276" fill="#a9adb8" font-family="Inter,sans-serif" font-size="15" font-weight="600" text-anchor="middle">Stereo</text>
+          <text class="l2" x="260" y="276" fill="#8fc0ff" font-family="Inter,sans-serif" font-size="15" font-weight="600" text-anchor="middle">AirLock Spatial</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- App Window -->
+    <section class="sec" style="text-align:center">
+      <div class="eb">The app</div>
+      <h2 class="h2 g">One calm window.</h2>
+      <p class="lead" style="margin-left:auto;margin-right:auto">Built with Tauri 2, Svelte 5, and a native Rust WASAPI engine. Pick your speakers, press start, and inspect live Health telemetry whenever you are curious.</p>
+      <div class="shot">
+        <img src="./assets/app-normal-sync.png" alt="AirLock Audio Normal Sync interface showing speaker selection, stability presets, playback routing, and Start Normal Sync button" width="1180" height="760" loading="lazy">
+      </div>
+    </section>
+
+    <!-- Details Bento -->
+    <section class="sec" id="details">
+      <div class="eb">Details</div>
+      <h2 class="h2 g">Made to disappear.</h2>
+      <div class="bento">
+        <div class="tile">
+          <h3>Hold it your way</h3>
+          <p>Switch buffer stability between low-latency responsiveness and rock-solid Bluetooth playback.</p>
+          <div class="v">
+            <div class="seg"><i></i><span>Responsive</span><span>Balanced</span><span>Rock-solid</span></div>
+          </div>
+        </div>
+        <div class="tile">
+          <h3>Saved setups</h3>
+          <p>Save speaker groups, routing, timing offsets, and 10-band EQ presets for one-click recall.</p>
+          <div class="v">
+            <div class="row r1">Living room</div>
+            <div class="row r2">Desk</div>
+            <div class="row r3">Movie night</div>
+          </div>
+        </div>
+        <div class="tile">
+          <h3>Health telemetry</h3>
+          <p>Watch live queue depth, drift correction, buffer fill, and rebuffer events on a 60 fps spline.</p>
+          <div class="v">
+            <svg viewBox="0 0 300 100" fill="none" style="width:100%;height:auto" aria-hidden="true">
+              <path d="M0 50H300" stroke="#23252c" stroke-width="1"></path>
+              <path class="hp" pathLength="400" d="M0 50.0 L3 54.2 L6 57.7 L9 60.0 L12 61.0 L15 60.7 L18 59.4 L21 57.7 L24 56.1 L27 55.1 L30 55.0 L33 55.8 L36 57.1 L39 58.6 L42 59.5 L45 59.4 L48 58.1 L51 55.4 L54 51.7 L57 47.5 L60 43.5 L63 40.3 L66 38.3 L69 37.7 L72 38.4 L75 40.1 L78 42.2 L81 44.0 L84 45.2 L87 45.5 L90 44.9 L93 43.8 L96 42.6 L99 42.0 L102 42.4 L105 44.1 L108 46.9 L111 50.7 L114 54.9 L117 58.7 L120 61.6 L123 63.1 L126 63.2 L129 62.0 L132 59.9 L135 57.5 L138 55.4 L141 54.1 L144 53.6 L147 54.1 L150 55.0 L153 55.9 L156 56.3 L159 55.6 L162 53.7 L165 50.7 L168 46.9 L171 43.0 L174 39.4 L177 37.0 L180 35.9 L183 36.3 L186 38.0 L189 40.5 L192 43.2 L195 45.5 L198 47.0 L201 47.6 L204 47.3 L207 46.5 L210 45.7 L213 45.6 L216 46.4 L219 48.4 L222 51.5 L225 55.2 L228 59.0 L231 62.1 L234 64.1 L237 64.7 L240 63.7 L243 61.5 L246 58.7 L249 55.7 L252 53.2 L255 51.5 L258 50.9 L261 51.2 L264 51.9 L267 52.5 L270 52.5 L273 51.6 L276 49.5 L279 46.4 L282 42.9 L285 39.5 L288 36.7 L291 35.2 L294 35.2 L297 36.7 L300 39.4" stroke="#5aa2ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+        </div>
+        <div class="tile">
+          <h3>Two to four speakers</h3>
+          <p>Bluetooth, HDMI, USB, or wired—mix what you already own with automatic disconnect retry.</p>
+          <div class="v">
+            <div class="dots" aria-hidden="true"><i></i><i style="animation-delay:.5s"></i><i style="animation-delay:1s"></i><i style="animation-delay:1.5s"></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section class="dl" id="download">
+      <div class="ic">
+        <svg xmlns="http://www.w3.org/2000/svg" width="124" height="124" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="bdli" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23262F"></stop><stop offset="1" stop-color="#090A0D"></stop></linearGradient>
+            <linearGradient id="rdli" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"></stop><stop offset=".55" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
+            <linearGradient id="gdli" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="170" y2="0"><stop offset="0" stop-color="#A8E0FF"></stop><stop offset="1" stop-color="#3A78FF"></stop></linearGradient>
+          </defs>
+          <rect width="200" height="200" rx="45" fill="url(#bdli)"></rect>
+          <rect x=".75" y=".75" width="198.5" height="198.5" rx="44.3" stroke="url(#rdli)" stroke-width="1.5"></rect>
+          <g transform="translate(100 100) scale(1.06) translate(-100 -100)">
+            <path d="M30.00 100.00 L31.00 103.55 L32.00 107.06 L33.00 110.49 L34.00 113.80 L35.00 116.97 L36.00 119.95 L37.00 122.71 L38.00 125.23 L39.00 127.48 L40.00 129.43 L41.00 131.07 L42.00 132.39 L43.00 133.36 L44.00 133.98 L45.00 134.26 L46.00 134.19 L47.00 133.77 L48.00 133.02 L49.00 131.95 L50.00 130.56 L51.00 128.90 L52.00 126.96 L53.00 124.79 L54.00 122.41 L55.00 119.84 L56.00 117.12 L57.00 114.29 L58.00 111.36 L59.00 108.39 L60.00 105.39 L61.00 102.41 L62.00 99.47 L63.00 96.61 L64.00 93.85 L65.00 91.23 L66.00 88.77 L67.00 86.48 L68.00 84.40 L69.00 82.53 L70.00 80.90 L71.00 79.52 L72.00 78.38 L73.00 77.50 L74.00 76.88 L75.00 76.52 L76.00 76.41 L77.00 76.55 L78.00 76.93 L79.00 77.53 L80.00 78.34 L81.00 79.34 L82.00 80.52 L83.00 81.85 L84.00 83.32 L85.00 84.90 L86.00 86.58 L87.00 88.32 L88.00 90.10 L89.00 91.91 L90.00 93.72 L91.00 95.51 L92.00 97.26 L93.00 98.96 L94.00 100.58 L95.00 102.11 L96.00 103.54 L97.00 104.85 L98.00 106.04 L99.00 107.10 L100.00 108.02 L101.00 108.80 L102.00 109.43 L103.00 109.92 L104.00 110.28 L105.00 110.49 L106.00 110.57 L107.00 110.53 L108.00 110.38 L109.00 110.11 L110.00 109.75 L111.00 109.30 L112.00 108.78 L113.00 108.19 L114.00 107.55 L115.00 106.87 L116.00 106.17 L117.00 105.45 L118.00 104.72 L119.00 104.00 L120.00 103.29 L121.00 102.60 L122.00 101.95 L123.00 101.33 L124.00 100.75 L125.00 100.22 L126.00 99.75 L127.00 99.32 L128.00 98.95 L129.00 98.64 L130.00 98.38 L131.00 98.17 L132.00 98.02 L133.00 97.91 L134.00 97.85 L135.00 97.83 L136.00 97.85 L137.00 97.90 L138.00 97.98 L139.00 98.09 L140.00 98.21 L141.00 98.34 L142.00 98.49 L143.00 98.64 L144.00 98.79 L145.00 98.94 L146.00 99.09 L147.00 99.23 L148.00 99.36 L149.00 99.48 L150.00 99.59 L151.00 99.68 L152.00 99.76 L153.00 99.83 L154.00 99.89 L155.00 99.94 L156.00 99.97 L157.00 99.99 L158.00 100.01 L159.00 100.02 L160.00 100.03 L161.00 100.03 L162.00 100.02 L163.00 100.02 L164.00 100.01 L165.00 100.01 L166.00 100.01 L167.00 100.00 L168.00 100.00 L169.00 100.00 L170.00 100.00" stroke="#3A78FF" stroke-opacity="0.14" stroke-width="18.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+            <circle cx="170" cy="100" r="21.03" fill="#3A78FF" fill-opacity=".14"></circle>
+            <circle cx="170" cy="100" r="15.03" fill="#3A78FF" fill-opacity=".28"></circle>
+            <path d="M30.00 100.00 L31.00 96.45 L32.00 92.94 L33.00 89.51 L34.00 86.20 L35.00 83.03 L36.00 80.05 L37.00 77.29 L38.00 74.77 L39.00 72.52 L40.00 70.57 L41.00 68.93 L42.00 67.61 L43.00 66.64 L44.00 66.02 L45.00 65.74 L46.00 65.81 L47.00 66.23 L48.00 66.98 L49.00 68.05 L50.00 69.44 L51.00 71.10 L52.00 73.04 L53.00 75.21 L54.00 77.59 L55.00 80.16 L56.00 82.88 L57.00 85.71 L58.00 88.64 L59.00 91.61 L60.00 94.61 L61.00 97.59 L62.00 100.53 L63.00 103.39 L64.00 106.15 L65.00 108.77 L66.00 111.23 L67.00 113.52 L68.00 115.60 L69.00 117.47 L70.00 119.10 L71.00 120.48 L72.00 121.62 L73.00 122.50 L74.00 123.12 L75.00 123.48 L76.00 123.59 L77.00 123.45 L78.00 123.07 L79.00 122.47 L80.00 121.66 L81.00 120.66 L82.00 119.48 L83.00 118.15 L84.00 116.68 L85.00 115.10 L86.00 113.42 L87.00 111.68 L88.00 109.90 L89.00 108.09 L90.00 106.28 L91.00 104.49 L92.00 102.74 L93.00 101.04 L94.00 99.42 L95.00 97.89 L96.00 96.46 L97.00 95.15 L98.00 93.96 L99.00 92.90 L100.00 91.98 L101.00 91.20 L102.00 90.57 L103.00 90.08 L104.00 89.72 L105.00 89.51 L106.00 89.43 L107.00 89.47 L108.00 89.62 L109.00 89.89 L110.00 90.25 L111.00 90.70 L112.00 91.22 L113.00 91.81 L114.00 92.45 L115.00 93.13 L116.00 93.83 L117.00 94.55 L118.00 95.28 L119.00 96.00 L120.00 96.71 L121.00 97.40 L122.00 98.05 L123.00 98.67 L124.00 99.25 L125.00 99.78 L126.00 100.25 L127.00 100.68 L128.00 101.05 L129.00 101.36 L130.00 101.62 L131.00 101.83 L132.00 101.98 L133.00 102.09 L134.00 102.15 L135.00 102.17 L136.00 102.15 L137.00 102.10 L138.00 102.02 L139.00 101.91 L140.00 101.79 L141.00 101.66 L142.00 101.51 L143.00 101.36 L144.00 101.21 L145.00 101.06 L146.00 100.91 L147.00 100.77 L148.00 100.64 L149.00 100.52 L150.00 100.41 L151.00 100.32 L152.00 100.24 L153.00 100.17 L154.00 100.11 L155.00 100.06 L156.00 100.03 L157.00 100.01 L158.00 99.99 L159.00 99.98 L160.00 99.97 L161.00 99.97 L162.00 99.98 L163.00 99.98 L164.00 99.99 L165.00 99.99 L166.00 99.99 L167.00 100.00 L168.00 100.00 L169.00 100.00 L170.00 100.00" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+            <path d="M30.00 100.00 L31.00 103.55 L32.00 107.06 L33.00 110.49 L34.00 113.80 L35.00 116.97 L36.00 119.95 L37.00 122.71 L38.00 125.23 L39.00 127.48 L40.00 129.43 L41.00 131.07 L42.00 132.39 L43.00 133.36 L44.00 133.98 L45.00 134.26 L46.00 134.19 L47.00 133.77 L48.00 133.02 L49.00 131.95 L50.00 130.56 L51.00 128.90 L52.00 126.96 L53.00 124.79 L54.00 122.41 L55.00 119.84 L56.00 117.12 L57.00 114.29 L58.00 111.36 L59.00 108.39 L60.00 105.39 L61.00 102.41 L62.00 99.47 L63.00 96.61 L64.00 93.85 L65.00 91.23 L66.00 88.77 L67.00 86.48 L68.00 84.40 L69.00 82.53 L70.00 80.90 L71.00 79.52 L72.00 78.38 L73.00 77.50 L74.00 76.88 L75.00 76.52 L76.00 76.41 L77.00 76.55 L78.00 76.93 L79.00 77.53 L80.00 78.34 L81.00 79.34 L82.00 80.52 L83.00 81.85 L84.00 83.32 L85.00 84.90 L86.00 86.58 L87.00 88.32 L88.00 90.10 L89.00 91.91 L90.00 93.72 L91.00 95.51 L92.00 97.26 L93.00 98.96 L94.00 100.58 L95.00 102.11 L96.00 103.54 L97.00 104.85 L98.00 106.04 L99.00 107.10 L100.00 108.02 L101.00 108.80 L102.00 109.43 L103.00 109.92 L104.00 110.28 L105.00 110.49 L106.00 110.57 L107.00 110.53 L108.00 110.38 L109.00 110.11 L110.00 109.75 L111.00 109.30 L112.00 108.78 L113.00 108.19 L114.00 107.55 L115.00 106.87 L116.00 106.17 L117.00 105.45 L118.00 104.72 L119.00 104.00 L120.00 103.29 L121.00 102.60 L122.00 101.95 L123.00 101.33 L124.00 100.75 L125.00 100.22 L126.00 99.75 L127.00 99.32 L128.00 98.95 L129.00 98.64 L130.00 98.38 L131.00 98.17 L132.00 98.02 L133.00 97.91 L134.00 97.85 L135.00 97.83 L136.00 97.85 L137.00 97.90 L138.00 97.98 L139.00 98.09 L140.00 98.21 L141.00 98.34 L142.00 98.49 L143.00 98.64 L144.00 98.79 L145.00 98.94 L146.00 99.09 L147.00 99.23 L148.00 99.36 L149.00 99.48 L150.00 99.59 L151.00 99.68 L152.00 99.76 L153.00 99.83 L154.00 99.89 L155.00 99.94 L156.00 99.97 L157.00 99.99 L158.00 100.01 L159.00 100.02 L160.00 100.03 L161.00 100.03 L162.00 100.02 L163.00 100.02 L164.00 100.01 L165.00 100.01 L166.00 100.01 L167.00 100.00 L168.00 100.00 L169.00 100.00 L170.00 100.00" stroke="url(#gdli)" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+            <circle cx="170" cy="100" r="9.03" fill="#FFFFFF"></circle>
+          </g>
+        </svg>
+      </div>
+      <h2 class="h2 g" style="font-size:clamp(34px,5vw,58px)">Get AirLock Audio.</h2>
+      <p class="lead" style="margin-left:auto;margin-right:auto">Free for Windows. Install it, add your speakers, and press start.</p>
+      <div class="cta">
+        <a class="btn p" href="https://github.com/10ishk/airlock-audio-releases/releases/latest/download/AirLock-Audio-1.0.0-x64-setup.exe">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0-3.25-3.25M8 10l3.25-3.25M2.5 13h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download for Windows
+        </a>
+      </div>
+      <div class="meta tabular">
+        <div>Version 1.0.0 · 2.44 MB · Windows 11 / build 20348+ (x64) · WebView2</div>
+        <div class="hash-row">
+          <span>SHA-256:</span>
+          <code id="sha256">febdf00f13452c8fc04e0d854cc26387ae102ee6f7f6667d9ef5156d15327e4c</code>
+          <button class="copy-btn" type="button" id="copyHash" aria-label="Copy SHA-256 checksum">Copy</button>
+        </div>
+      </div>
+      <div class="dl-sublinks">
+        <a href="https://github.com/10ishk/airlock-audio-releases/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">v1.0.0 release notes</a>
+        <a href="https://github.com/10ishk/airlock-audio-releases" target="_blank" rel="noopener noreferrer">Releases repository</a>
+      </div>
+    </section>
+
+    <!-- Quick Setup & SmartScreen -->
+    <section class="setup" id="setup" aria-labelledby="setup-title">
+      <div class="setup-head">
+        <h3 id="setup-title">Quick Setup</h3>
+        <span>Windows x64 build 20348+ · Zero virtual drivers</span>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">Step 1</div>
+          <h4>Run the installer</h4>
+          <p>Open <strong>AirLock-Audio-1.0.0-x64-setup.exe</strong>. Microsoft Edge WebView2 Runtime is already built into Windows 11.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 2</div>
+          <h4>Windows SmartScreen note</h4>
+          <p>Because v1.0.0 is not yet EV code-signed, SmartScreen may show <em>“Windows protected your PC.”</em> Click <strong>More info → Run anyway</strong> to install.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">Step 3</div>
+          <h4>Pick speakers &amp; press start</h4>
+          <p>Add 2–4 outputs in <strong>Normal Sync</strong>, or calibrate a dedicated left/right pair in <strong>Cinema Auto</strong> and switch on <strong>AirLock Spatial</strong>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <a href="#top" aria-label="Back to top" style="line-height:0">
+        <svg width="132" height="26" xmlns="http://www.w3.org/2000/svg" viewBox="-6 -139.4 860.1 169.6" fill="none">
+          <g transform="translate(0 -54.6) scale(1.7) translate(-24 -100)">
+            <defs>
+              <linearGradient id="gn2" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="170" y2="0">
+                <stop offset="0" stop-color="#A8E0FF"></stop>
+                <stop offset="1" stop-color="#3A78FF"></stop>
+              </linearGradient>
+            </defs>
+            <path d="M30.00 100.00 L31.00 96.45 L32.00 92.94 L33.00 89.51 L34.00 86.20 L35.00 83.03 L36.00 80.05 L37.00 77.29 L38.00 74.77 L39.00 72.52 L40.00 70.57 L41.00 68.93 L42.00 67.61 L43.00 66.64 L44.00 66.02 L45.00 65.74 L46.00 65.81 L47.00 66.23 L48.00 66.98 L49.00 68.05 L50.00 69.44 L51.00 71.10 L52.00 73.04 L53.00 75.21 L54.00 77.59 L55.00 80.16 L56.00 82.88 L57.00 85.71 L58.00 88.64 L59.00 91.61 L60.00 94.61 L61.00 97.59 L62.00 100.53 L63.00 103.39 L64.00 106.15 L65.00 108.77 L66.00 111.23 L67.00 113.52 L68.00 115.60 L69.00 117.47 L70.00 119.10 L71.00 120.48 L72.00 121.62 L73.00 122.50 L74.00 123.12 L75.00 123.48 L76.00 123.59 L77.00 123.45 L78.00 123.07 L79.00 122.47 L80.00 121.66 L81.00 120.66 L82.00 119.48 L83.00 118.15 L84.00 116.68 L85.00 115.10 L86.00 113.42 L87.00 111.68 L88.00 109.90 L89.00 108.09 L90.00 106.28 L91.00 104.49 L92.00 102.74 L93.00 101.04 L94.00 99.42 L95.00 97.89 L96.00 96.46 L97.00 95.15 L98.00 93.96 L99.00 92.90 L100.00 91.98 L101.00 91.20 L102.00 90.57 L103.00 90.08 L104.00 89.72 L105.00 89.51 L106.00 89.43 L107.00 89.47 L108.00 89.62 L109.00 89.89 L110.00 90.25 L111.00 90.70 L112.00 91.22 L113.00 91.81 L114.00 92.45 L115.00 93.13 L116.00 93.83 L117.00 94.55 L118.00 95.28 L119.00 96.00 L120.00 96.71 L121.00 97.40 L122.00 98.05 L123.00 98.67 L124.00 99.25 L125.00 99.78 L126.00 100.25 L127.00 100.68 L128.00 101.05 L129.00 101.36 L130.00 101.62 L131.00 101.83 L132.00 101.98 L133.00 102.09 L134.00 102.15 L135.00 102.17 L136.00 102.15 L137.00 102.10 L138.00 102.02 L139.00 101.91 L140.00 101.79 L141.00 101.66 L142.00 101.51 L143.00 101.36 L144.00 101.21 L145.00 101.06 L146.00 100.91 L147.00 100.77 L148.00 100.64 L149.00 100.52 L150.00 100.41 L151.00 100.32 L152.00 100.24 L153.00 100.17 L154.00 100.11 L155.00 100.06 L156.00 100.03 L157.00 100.01 L158.00 99.99 L159.00 99.98 L160.00 99.97 L161.00 99.97 L162.00 99.98 L163.00 99.98 L164.00 99.99 L165.00 99.99 L166.00 99.99 L167.00 100.00 L168.00 100.00 L169.00 100.00 L170.00 100.00" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+            <path d="M30.00 100.00 L31.00 103.55 L32.00 107.06 L33.00 110.49 L34.00 113.80 L35.00 116.97 L36.00 119.95 L37.00 122.71 L38.00 125.23 L39.00 127.48 L40.00 129.43 L41.00 131.07 L42.00 132.39 L43.00 133.36 L44.00 133.98 L45.00 134.26 L46.00 134.19 L47.00 133.77 L48.00 133.02 L49.00 131.95 L50.00 130.56 L51.00 128.90 L52.00 126.96 L53.00 124.79 L54.00 122.41 L55.00 119.84 L56.00 117.12 L57.00 114.29 L58.00 111.36 L59.00 108.39 L60.00 105.39 L61.00 102.41 L62.00 99.47 L63.00 96.61 L64.00 93.85 L65.00 91.23 L66.00 88.77 L67.00 86.48 L68.00 84.40 L69.00 82.53 L70.00 80.90 L71.00 79.52 L72.00 78.38 L73.00 77.50 L74.00 76.88 L75.00 76.52 L76.00 76.41 L77.00 76.55 L78.00 76.93 L79.00 77.53 L80.00 78.34 L81.00 79.34 L82.00 80.52 L83.00 81.85 L84.00 83.32 L85.00 84.90 L86.00 86.58 L87.00 88.32 L88.00 90.10 L89.00 91.91 L90.00 93.72 L91.00 95.51 L92.00 97.26 L93.00 98.96 L94.00 100.58 L95.00 102.11 L96.00 103.54 L97.00 104.85 L98.00 106.04 L99.00 107.10 L100.00 108.02 L101.00 108.80 L102.00 109.43 L103.00 109.92 L104.00 110.28 L105.00 110.49 L106.00 110.57 L107.00 110.53 L108.00 110.38 L109.00 110.11 L110.00 109.75 L111.00 109.30 L112.00 108.78 L113.00 108.19 L114.00 107.55 L115.00 106.87 L116.00 106.17 L117.00 105.45 L118.00 104.72 L119.00 104.00 L120.00 103.29 L121.00 102.60 L122.00 101.95 L123.00 101.33 L124.00 100.75 L125.00 100.22 L126.00 99.75 L127.00 99.32 L128.00 98.95 L129.00 98.64 L130.00 98.38 L131.00 98.17 L132.00 98.02 L133.00 97.91 L134.00 97.85 L135.00 97.83 L136.00 97.85 L137.00 97.90 L138.00 97.98 L139.00 98.09 L140.00 98.21 L141.00 98.34 L142.00 98.49 L143.00 98.64 L144.00 98.79 L145.00 98.94 L146.00 99.09 L147.00 99.23 L148.00 99.36 L149.00 99.48 L150.00 99.59 L151.00 99.68 L152.00 99.76 L153.00 99.83 L154.00 99.89 L155.00 99.94 L156.00 99.97 L157.00 99.99 L158.00 100.01 L159.00 100.02 L160.00 100.03 L161.00 100.03 L162.00 100.02 L163.00 100.02 L164.00 100.01 L165.00 100.01 L166.00 100.01 L167.00 100.00 L168.00 100.00 L169.00 100.00 L170.00 100.00" stroke="url(#gn2)" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+            <circle cx="170" cy="100" r="9.03" fill="#FFFFFF"></circle>
+          </g>
+          <g transform="translate(309.2 0)" fill="#FFFFFF">
+            <path d="M3.662109375 0.0 41.748046875 -109.130859375H66.5771484375L105.5419921875 0.0H84.08203125L74.853515625 -27.0263671875H33.984375L25.048828125 0.0ZM69.43359375 -42.7734375 64.6728515625 -56.689453125Q61.81640625 -65.478515625 58.740234375 -76.611328125Q56.54296875 -84.521484375 53.9794921875 -93.9697265625Q51.5625 -84.375 49.4384765625 -76.3916015625Q46.435546875 -65.185546875 43.798828125 -56.689453125L39.1845703125 -42.7734375ZM116.23828125 0.0V-81.884765625H135.28125V0.0ZM125.759765625 -93.45703125Q121.21875 -93.45703125 117.95947265625 -96.533203125Q114.7001953125 -99.609375 114.7001953125 -103.857421875Q114.7001953125 -108.251953125 117.95947265625 -111.29150390625Q121.21875 -114.3310546875 125.759765625 -114.3310546875Q130.3740234375 -114.3310546875 133.63330078125 -111.29150390625Q136.892578125 -108.251953125 136.892578125 -103.9306640625Q136.892578125 -99.609375 133.63330078125 -96.533203125Q130.3740234375 -93.45703125 125.759765625 -93.45703125ZM152.49609375 0.0V-81.884765625H170.953125V-68.1884765625H171.83203125Q174.029296875 -75.29296875 179.5224609375 -79.13818359375Q185.015625 -82.9833984375 192.046875 -82.9833984375Q193.658203125 -82.9833984375 195.6357421875 -82.8369140625Q197.61328125 -82.6904296875 199.0048828125 -82.470703125V-64.9658203125Q197.8330078125 -65.33203125 195.1962890625 -65.625Q192.5595703125 -65.91796875 189.99609375 -65.91796875Q184.72265625 -65.91796875 180.51123046875 -63.6474609375Q176.2998046875 -61.376953125 173.91943359375 -57.38525390625Q171.5390625 -53.3935546875 171.5390625 -48.193359375V0.0ZM209.9208984375 0.0V-109.130859375H229.4765625V-16.4794921875H277.669921875V0.0ZM326.37890625 1.6845703125Q314.4404296875 1.6845703125 305.6513671875 -3.62548828125Q296.8623046875 -8.935546875 292.06494140625 -18.42041015625Q287.267578125 -27.9052734375 287.267578125 -40.5029296875Q287.267578125 -53.2470703125 292.06494140625 -62.80517578125Q296.8623046875 -72.36328125 305.6513671875 -77.63671875Q314.4404296875 -82.91015625 326.37890625 -82.91015625Q338.390625 -82.91015625 347.1796875 -77.63671875Q355.96875 -72.36328125 360.76611328125 -62.80517578125Q365.5634765625 -53.2470703125 365.5634765625 -40.5029296875Q365.5634765625 -27.9052734375 360.76611328125 -18.42041015625Q355.96875 -8.935546875 347.1796875 -3.62548828125Q338.390625 1.6845703125 326.37890625 1.6845703125ZM326.37890625 -13.76953125Q333.0439453125 -13.76953125 337.47509765625 -17.3583984375Q341.90625 -20.947265625 344.06689453125 -27.0263671875Q346.2275390625 -33.10546875 346.2275390625 -40.576171875Q346.2275390625 -48.1201171875 344.06689453125 -54.19921875Q341.90625 -60.2783203125 337.47509765625 -63.8671875Q333.0439453125 -67.4560546875 326.37890625 -67.4560546875Q319.7138671875 -67.4560546875 315.35595703125 -63.8671875Q310.998046875 -60.2783203125 308.83740234375 -54.23583984375Q306.6767578125 -48.193359375 306.6767578125 -40.576171875Q306.6767578125 -33.10546875 308.83740234375 -27.0263671875Q310.998046875 -20.947265625 315.35595703125 -17.3583984375Q319.7138671875 -13.76953125 326.37890625 -13.76953125ZM414.7119140625 1.6845703125Q402.7734375 1.6845703125 393.984375 -3.62548828125Q385.1953125 -8.935546875 380.39794921875 -18.42041015625Q375.6005859375 -27.9052734375 375.6005859375 -40.5029296875Q375.6005859375 -53.2470703125 380.39794921875 -62.80517578125Q385.1953125 -72.36328125 393.984375 -77.63671875Q402.7734375 -82.91015625 414.7119140625 -82.91015625Q421.5234375 -82.91015625 427.3828125 -81.15234375Q433.2421875 -79.39453125 437.8564453125 -76.06201171875Q442.470703125 -72.7294921875 445.58349609375 -67.96875Q448.6962890625 -63.2080078125 450.0146484375 -57.2021484375L432.216796875 -53.466796875Q431.4111328125 -56.6162109375 429.90966796875 -59.21630859375Q428.408203125 -61.81640625 426.2109375 -63.6474609375Q424.013671875 -65.478515625 421.1572265625 -66.46728515625Q418.30078125 -67.4560546875 414.8583984375 -67.4560546875Q408.193359375 -67.4560546875 403.798828125 -63.90380859375Q399.404296875 -60.3515625 397.20703125 -54.30908203125Q395.009765625 -48.2666015625 395.009765625 -40.576171875Q395.009765625 -33.0322265625 397.20703125 -26.953125Q399.404296875 -20.8740234375 403.798828125 -17.32177734375Q408.193359375 -13.76953125 414.8583984375 -13.76953125Q418.3740234375 -13.76953125 421.26708984375 -14.794921875Q424.16015625 -15.8203125 426.39404296875 -17.724609375Q428.6279296875 -19.62890625 430.166015625 -22.3388671875Q431.7041015625 -25.048828125 432.4365234375 -28.3447265625L450.234375 -24.609375Q448.916015625 -18.45703125 445.80322265625 -13.623046875Q442.6904296875 -8.7890625 438.03955078125 -5.38330078125Q433.388671875 -1.9775390625 427.49267578125 -0.146484375Q421.5966796875 1.6845703125 414.7119140625 1.6845703125ZM463.5673828125 0.0V-109.130859375H482.6103515625V-48.8525390625H484.001953125L513.5185546875 -81.884765625H535.857421875L504.0703125 -46.435546875L537.76171875 0.0H514.91015625L489.71484375 -35.0830078125L482.6103515625 -27.5390625V0.0Z"></path>
+          </g>
+        </svg>
+      </a>
+      <div class="foot-links">
+        <span>© 2026 AirLock Audio</span>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <a href="https://tanishk.net" target="_blank" rel="noopener noreferrer">tanishk.net</a>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <span>Builds on <a href="https://github.com/10ishk/airlock-audio-releases#attribution" target="_blank" rel="noopener noreferrer">Unisono 1.0 (MIT)</a></span>
+        <span class="dot-sep" aria-hidden="true">·</span>
+        <a href="https://github.com/10ishk/airlock-audio-releases/blob/main/SPATIAL-ATTRIBUTION.md" target="_blank" rel="noopener noreferrer">Spatial credits</a>
+      </div>
+    </footer>
+  </main>
+</div>
+<script>
+  (function () {
+    var btn = document.getElementById('copyHash');
+    var code = document.getElementById('sha256');
+    if (!btn || !code) return;
+    btn.addEventListener('click', function () {
+      var text = code.textContent.trim();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = 'Copied';
+          setTimeout(function () { btn.textContent = 'Copy'; }, 1800);
+        });
+      }
+    });
+  })();
+</script>
+</body>
+</html>
