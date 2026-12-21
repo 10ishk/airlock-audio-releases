@@ -5,8 +5,8 @@ Official public releases and static download page for **AirLock Audio**, a nativ
 - **Website:** [airlock-audio.vercel.app](https://airlock-audio.vercel.app/)
 - **Latest Release:** [v1.0.0](https://github.com/10ishk/airlock-audio-releases/releases/tag/v1.0.0)
 - **Direct Download (Windows x64):** [AirLock-Audio-1.0.0-x64-setup.exe](https://github.com/10ishk/airlock-audio-releases/releases/latest/download/AirLock-Audio-1.0.0-x64-setup.exe)
-- **Installer Size:** 2.44 MB (`2,557,782` bytes)
-- **SHA-256:** `febdf00f13452c8fc04e0d854cc26387ae102ee6f7f6667d9ef5156d15327e4c`
+- **Installer Size:** 2.51 MB (`2,627,342` bytes)
+- **SHA-256:** `e4131faa7678884b570d0ef80646fcf11c3f89784116ba3e6af83d76d4d21a79`
 
 ## Features
 
